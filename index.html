@@ -1,0 +1,1885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Organisation Assessment Rubrics — Antioch21</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,300;1,9..144,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+/* ── SAGE (Briefing) palette ── */
+:root {
+  --br-deep: #1A2418;
+  --br-forest: #243424;
+  --br-pine: #2F4A2F;
+  --br-fern: #4A6B48;
+  --br-sage: #6E8E68;
+  --br-lichen: #8BAA82;
+  --br-moss: #A8C4A0;
+  --br-meadow: #C8DCBE;
+  --br-dew: #E2EEDC;
+  --br-canopy: #EFF5EC;
+  --br-clearing: #F6F9F4;
+  --br-bark: #6B5D4E;
+  --br-clay: #A0764E;
+  --br-stone: #9EA598;
+  --br-charcoal: #333D32;
+  --br-muted: #5F6B5C;
+  /* AUTUMN (Rally) palette */
+  --rl-deep: #2A1A12;
+  --rl-bark: #3E2A1C;
+  --rl-mahogany: #5C3524;
+  --rl-rust: #8B4A2A;
+  --rl-copper: #B86B3A;
+  --rl-burnt: #D4843A;
+  --rl-harvest: #E8A94D;
+  --rl-gold: #F0C060;
+  --rl-wheat: #F2D898;
+  --rl-parchment: #FAF0E0;
+  --rl-warm-white: #FDF8F2;
+  --rl-sand: #EDE2D4;
+  --rl-stone: #B8A898;
+  --rl-muted: #7A6A5A;
+  --rl-charcoal: #3A2E24;
+  --rl-olive: #6B7F5E;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: #F9F7F4;
+  color: #333D32;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── NAV ── */
+nav {
+  position: sticky; top: 0; z-index: 200;
+  background: var(--br-deep);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 48px; height: 56px;
+  border-bottom: 1px solid rgba(200,220,190,0.1);
+}
+.nav-brand { font-family: 'Fraunces', serif; font-size: 15px; font-weight: 400; color: var(--br-clearing); letter-spacing: 0.01em; }
+.nav-links { display: flex; gap: 0; }
+.nav-link {
+  font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 500;
+  letter-spacing: 2px; text-transform: uppercase;
+  color: var(--br-stone); text-decoration: none;
+  padding: 0 18px; height: 56px; display: flex; align-items: center;
+  border-bottom: 2px solid transparent;
+  transition: color 0.2s, border-color 0.2s;
+}
+.nav-link:hover { color: var(--br-clearing); }
+.nav-link.sage { border-color: transparent; }
+.nav-link.sage:hover { border-color: var(--br-fern); }
+.nav-link.autumn:hover { border-color: var(--rl-harvest); }
+
+/* ── HERO ── */
+.hero {
+  background: var(--br-deep);
+  padding: 96px 60px 80px;
+  position: relative; overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute; top: 0; right: 0; bottom: 0;
+  width: 40%;
+  background: linear-gradient(135deg, transparent 30%, rgba(42,26,18,0.4) 100%);
+  pointer-events: none;
+}
+.hero-inner { max-width: 860px; position: relative; z-index: 1; }
+.hero-eyebrow {
+  font-family: 'DM Sans', sans-serif; font-size: 10px; font-weight: 600;
+  letter-spacing: 3px; text-transform: uppercase;
+  color: var(--br-sage); margin-bottom: 24px;
+  display: flex; align-items: center; gap: 10px;
+}
+.hero-eyebrow::before { content: ''; display: block; width: 28px; height: 1px; background: var(--br-sage); }
+.hero h1 {
+  font-family: 'Fraunces', serif; font-size: clamp(34px, 4.5vw, 56px);
+  font-weight: 400; line-height: 1.15; color: var(--br-clearing);
+  margin-bottom: 28px; max-width: 680px;
+}
+.hero h1 em { font-style: italic; color: var(--rl-harvest); }
+.hero-body {
+  font-size: 16px; color: var(--br-moss); line-height: 1.85;
+  max-width: 580px; margin-bottom: 48px;
+}
+.hero-divider { width: 40px; height: 2px; background: var(--br-fern); margin-bottom: 40px; }
+.hero-rubric-tags { display: flex; gap: 12px; flex-wrap: wrap; }
+.rubric-tag {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 18px; border-radius: 4px;
+  font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 500;
+  cursor: pointer; text-decoration: none; transition: opacity 0.2s;
+}
+.rubric-tag:hover { opacity: 0.85; }
+.rubric-tag.sage { background: rgba(74,107,72,0.2); border: 1px solid rgba(74,107,72,0.3); color: var(--br-lichen); }
+.rubric-tag.autumn { background: rgba(232,169,77,0.15); border: 1px solid rgba(232,169,77,0.3); color: var(--rl-harvest); }
+.rubric-tag-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+/* ── SECTION BASE ── */
+.section { padding: 72px 60px; }
+.section + .section { border-top: 1px solid #E5EAE4; }
+.section-label {
+  font-family: 'DM Sans', sans-serif; font-size: 10px; font-weight: 600;
+  letter-spacing: 3px; text-transform: uppercase; margin-bottom: 10px;
+}
+.section h2 {
+  font-family: 'Fraunces', serif; font-size: clamp(24px, 3vw, 34px);
+  font-weight: 400; line-height: 1.25; margin-bottom: 16px; max-width: 600px;
+}
+.section-body {
+  font-size: 15px; line-height: 1.85; max-width: 620px; margin-bottom: 14px;
+}
+
+/* ── OVERVIEW / CHOOSER ── */
+.overview-section { background: #F9F7F4; }
+.overview-section .section-label { color: var(--br-fern); }
+.overview-section h2 { color: var(--br-deep); }
+.overview-section .section-body { color: var(--br-muted); }
+
+.chooser-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 24px;
+  margin-top: 40px; max-width: 860px;
+}
+.chooser-card {
+  border-radius: 8px; padding: 32px 28px;
+  border: 1px solid transparent; position: relative; overflow: hidden;
+  transition: transform 0.15s;
+}
+.chooser-card:hover { transform: translateY(-2px); }
+.chooser-card.sage {
+  background: var(--br-clearing);
+  border-color: var(--br-dew);
+}
+.chooser-card.autumn {
+  background: var(--rl-warm-white);
+  border-color: var(--rl-sand);
+}
+.chooser-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+}
+.chooser-card.sage::before { background: linear-gradient(90deg, var(--br-fern), var(--br-sage)); }
+.chooser-card.autumn::before { background: linear-gradient(90deg, var(--rl-rust), var(--rl-harvest)); }
+.chooser-pill {
+  display: inline-block; font-family: 'DM Sans', sans-serif;
+  font-size: 9px; font-weight: 600; letter-spacing: 2.5px; text-transform: uppercase;
+  padding: 4px 10px; border-radius: 3px; margin-bottom: 16px;
+}
+.chooser-card.sage .chooser-pill { background: rgba(74,107,72,0.1); color: var(--br-fern); }
+.chooser-card.autumn .chooser-pill { background: rgba(139,74,42,0.08); color: var(--rl-rust); }
+.chooser-card h3 {
+  font-family: 'Fraunces', serif; font-size: 21px; font-weight: 400;
+  line-height: 1.3; margin-bottom: 12px;
+}
+.chooser-card.sage h3 { color: var(--br-deep); }
+.chooser-card.autumn h3 { color: var(--rl-charcoal); }
+.chooser-card p {
+  font-size: 13px; line-height: 1.75; margin-bottom: 20px;
+}
+.chooser-card.sage p { color: var(--br-muted); }
+.chooser-card.autumn p { color: var(--rl-muted); }
+.chooser-use-when { margin-bottom: 20px; }
+.use-when-label {
+  font-family: 'DM Sans', sans-serif; font-size: 10px; font-weight: 600;
+  letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px;
+}
+.chooser-card.sage .use-when-label { color: var(--br-fern); }
+.chooser-card.autumn .use-when-label { color: var(--rl-rust); }
+.use-when-list { list-style: none; padding: 0; }
+.use-when-list li {
+  font-size: 12px; line-height: 1.65; padding: 4px 0 4px 16px; position: relative;
+}
+.chooser-card.sage .use-when-list li { color: var(--br-muted); }
+.chooser-card.autumn .use-when-list li { color: var(--rl-muted); }
+.use-when-list li::before { content: '—'; position: absolute; left: 0; font-weight: 600; }
+.chooser-card.sage .use-when-list li::before { color: var(--br-fern); }
+.chooser-card.autumn .use-when-list li::before { color: var(--rl-rust); }
+.chooser-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 600;
+  text-decoration: none; letter-spacing: 0.03em; padding: 8px 0;
+  border-bottom: 1px solid transparent; transition: border-color 0.15s;
+}
+.chooser-card.sage .chooser-link { color: var(--br-fern); }
+.chooser-card.sage .chooser-link:hover { border-color: var(--br-fern); }
+.chooser-card.autumn .chooser-link { color: var(--rl-rust); }
+.chooser-card.autumn .chooser-link:hover { border-color: var(--rl-rust); }
+
+/* ── DIMENSION / COMPARISON TABLE ── */
+.compare-section { background: var(--br-canopy); }
+.compare-section .section-label { color: var(--br-fern); }
+.compare-section h2 { color: var(--br-deep); }
+.compare-section .section-body { color: var(--br-muted); }
+.compare-table-wrap { overflow-x: auto; margin-top: 36px; max-width: 860px; }
+.compare-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.compare-table th {
+  font-family: 'DM Sans', sans-serif; font-size: 10px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 2px;
+  padding: 12px 18px; text-align: left; border-bottom: 2px solid var(--br-meadow);
+}
+.compare-table th:first-child { color: var(--br-stone); background: var(--br-clearing); }
+.compare-table th.sage-th { color: var(--br-fern); background: var(--br-canopy); }
+.compare-table th.autumn-th { color: var(--rl-rust); background: var(--rl-warm-white); }
+.compare-table td {
+  font-family: 'DM Sans', sans-serif; padding: 13px 18px;
+  border-bottom: 1px solid var(--br-dew); vertical-align: top;
+  line-height: 1.6;
+}
+.compare-table td:first-child { font-weight: 500; color: var(--br-charcoal); background: var(--br-clearing); }
+.compare-table td.sage-td { color: var(--br-muted); background: white; }
+.compare-table td.autumn-td { color: var(--rl-muted); background: var(--rl-warm-white); }
+.compare-table tr:last-child td { border-bottom: none; }
+.tag-pill {
+  display: inline-block; font-size: 9px; font-weight: 600; letter-spacing: 1.5px;
+  text-transform: uppercase; padding: 2px 8px; border-radius: 3px; margin-right: 4px;
+}
+.tag-pill.sage { background: rgba(74,107,72,0.1); color: var(--br-fern); }
+.tag-pill.autumn { background: rgba(139,74,42,0.08); color: var(--rl-rust); }
+
+/* ── SAGE RUBRIC SECTION ── */
+.sage-section { background: var(--br-clearing); }
+.sage-section .section-label { color: var(--br-fern); }
+.sage-section h2 { color: var(--br-deep); }
+.sage-section .section-body { color: var(--br-muted); }
+.sage-intro-box {
+  background: var(--br-canopy); border-left: 3px solid var(--br-fern);
+  padding: 16px 20px; font-size: 13px; color: var(--br-muted);
+  font-style: italic; line-height: 1.65; margin-bottom: 20px;
+  border-radius: 0 6px 6px 0; max-width: 820px;
+}
+
+/* ── AUTUMN RUBRIC SECTION ── */
+.autumn-section { background: var(--rl-warm-white); }
+.autumn-section .section-label { color: var(--rl-rust); }
+.autumn-section h2 { color: var(--rl-charcoal); }
+.autumn-section .section-body { color: var(--rl-muted); }
+.autumn-intro-box {
+  background: var(--rl-parchment); border-left: 3px solid var(--rl-copper);
+  padding: 16px 20px; font-size: 13px; color: var(--rl-muted);
+  font-style: italic; line-height: 1.65; margin-bottom: 20px;
+  border-radius: 0 6px 6px 0; max-width: 820px;
+}
+
+/* ── SHARED RUBRIC UI ── */
+.rubric-wrapper { max-width: 820px; }
+.summary-bar {
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  padding: 14px 18px; border-radius: 6px; margin-bottom: 20px;
+  border: 1px solid;
+}
+.sage-section .summary-bar { background: white; border-color: var(--br-dew); }
+.autumn-section .summary-bar { background: var(--rl-parchment); border-color: var(--rl-sand); }
+.sum-score { font-family: 'Fraunces', serif; font-size: 24px; font-weight: 400; }
+.sage-section .sum-score { color: var(--br-deep); }
+.autumn-section .sum-score { color: var(--rl-charcoal); }
+.sum-label { font-family: 'DM Sans', sans-serif; font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; }
+.sage-section .sum-label { color: var(--br-muted); }
+.autumn-section .sum-label { color: var(--rl-muted); }
+.verdict-pill {
+  font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 600;
+  padding: 5px 14px; border-radius: 20px; letter-spacing: 0.02em;
+}
+.dim-bars-row { display: flex; gap: 14px; flex-wrap: wrap; flex: 1; }
+.dbar { display: flex; flex-direction: column; gap: 3px; min-width: 80px; }
+.dbar-name { font-family: 'DM Sans', sans-serif; font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.sage-section .dbar-name { color: var(--br-muted); }
+.autumn-section .dbar-name { color: var(--rl-muted); }
+.dbar-track { height: 3px; border-radius: 2px; }
+.sage-section .dbar-track { background: var(--br-dew); }
+.autumn-section .dbar-track { background: var(--rl-sand); }
+.dbar-fill { height: 3px; border-radius: 2px; transition: width 0.3s; }
+.dbar-val { font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 600; }
+.sage-section .dbar-val { color: var(--br-charcoal); }
+.autumn-section .dbar-val { color: var(--rl-charcoal); }
+.exp-btn {
+  font-family: 'DM Sans', sans-serif; font-size: 10px; font-weight: 600;
+  letter-spacing: 2px; text-transform: uppercase;
+  padding: 8px 18px; border-radius: 4px; cursor: pointer; transition: all 0.15s;
+}
+.sage-section .exp-btn { border: 1px solid var(--br-fern); color: var(--br-fern); background: transparent; }
+.sage-section .exp-btn:hover { background: var(--br-fern); color: white; }
+.autumn-section .exp-btn { border: 1px solid var(--rl-rust); color: var(--rl-rust); background: transparent; }
+.autumn-section .exp-btn:hover { background: var(--rl-rust); color: white; }
+.score-legend {
+  font-family: 'DM Sans', sans-serif; font-size: 11px;
+  padding: 8px 14px; border-radius: 4px; margin-bottom: 20px;
+  max-width: 820px;
+}
+.sage-section .score-legend { background: var(--br-canopy); color: var(--br-muted); }
+.autumn-section .score-legend { background: var(--rl-parchment); color: var(--rl-muted); }
+
+.dim-group { margin-bottom: 28px; }
+.dim-header {
+  display: flex; align-items: center; gap: 10px;
+  padding-bottom: 10px; margin-bottom: 12px;
+  border-bottom: 1px solid;
+}
+.sage-section .dim-header { border-color: var(--br-dew); }
+.autumn-section .dim-header { border-color: var(--rl-sand); }
+.dim-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+.dim-title { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 600; }
+.sage-section .dim-title { color: var(--br-deep); }
+.autumn-section .dim-title { color: var(--rl-charcoal); }
+.dim-badge {
+  font-family: 'DM Sans', sans-serif; font-size: 9px; font-weight: 600;
+  letter-spacing: 1.5px; text-transform: uppercase;
+  padding: 3px 9px; border-radius: 3px; margin-left: auto;
+}
+.dim-note {
+  font-size: 12px; font-style: italic; line-height: 1.65;
+  margin-bottom: 12px; padding-left: 19px;
+}
+.sage-section .dim-note { color: var(--br-stone); }
+.autumn-section .dim-note { color: var(--rl-stone); }
+.crit-card {
+  border-radius: 6px; padding: 14px 16px; margin-bottom: 8px;
+  border: 1px solid; transition: border-color 0.15s;
+}
+.sage-section .crit-card { background: white; border-color: var(--br-dew); }
+.sage-section .crit-card:hover { border-color: var(--br-meadow); }
+.autumn-section .crit-card { background: white; border-color: var(--rl-sand); }
+.autumn-section .crit-card:hover { border-color: #D4C4B0; }
+.crit-head { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 8px; }
+.crit-num { font-family: 'Fraunces', serif; font-size: 14px; font-weight: 400; min-width: 22px; padding-top: 1px; }
+.crit-left { flex: 1; }
+.crit-label { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+.sage-section .crit-label { color: var(--br-charcoal); }
+.autumn-section .crit-label { color: var(--rl-charcoal); }
+.crit-q { font-family: 'DM Sans', sans-serif; font-size: 12px; line-height: 1.55; }
+.sage-section .crit-q { color: var(--br-muted); }
+.autumn-section .crit-q { color: var(--rl-muted); }
+.guide-box {
+  display: none; margin-top: 8px; padding: 10px 14px; border-radius: 4px;
+  font-family: 'DM Sans', sans-serif; font-size: 11px; line-height: 1.65;
+  font-style: italic;
+}
+.sage-section .guide-box { background: var(--br-clearing); color: var(--br-stone); border: 1px solid var(--br-dew); }
+.autumn-section .guide-box { background: var(--rl-parchment); color: var(--rl-stone); border: 1px solid var(--rl-sand); }
+.guide-btn {
+  font-family: 'DM Sans', sans-serif; font-size: 10px; font-weight: 500;
+  letter-spacing: 0.04em; text-transform: uppercase;
+  border: none; background: none; cursor: pointer; padding: 0; margin-top: 4px;
+}
+.sage-section .guide-btn { color: var(--br-stone); }
+.sage-section .guide-btn:hover { color: var(--br-fern); }
+.autumn-section .guide-btn { color: var(--rl-stone); }
+.autumn-section .guide-btn:hover { color: var(--rl-rust); }
+.score-btns { display: flex; gap: 5px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+.sbtn {
+  width: 30px; height: 30px; border-radius: 50%;
+  font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 500;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: all 0.12s;
+}
+.sage-section .sbtn { border: 1px solid var(--br-dew); background: var(--br-clearing); color: var(--br-stone); }
+.sage-section .sbtn:hover { border-color: var(--br-meadow); color: var(--br-charcoal); }
+.autumn-section .sbtn { border: 1px solid var(--rl-sand); background: var(--rl-parchment); color: var(--rl-stone); }
+.autumn-section .sbtn:hover { border-color: #D4C4B0; color: var(--rl-charcoal); }
+.sbtn.sel { border-color: transparent; color: white; }
+.slbl { font-family: 'DM Sans', sans-serif; font-size: 11px; margin-left: 4px; }
+.sage-section .slbl { color: var(--br-stone); }
+.autumn-section .slbl { color: var(--rl-stone); }
+.note-box {
+  width: 100%; margin-top: 8px; padding: 7px 10px;
+  border-radius: 4px; font-family: 'DM Sans', sans-serif; font-size: 12px;
+  resize: vertical; min-height: 36px; line-height: 1.5; outline: none;
+}
+.sage-section .note-box { border: 1px solid var(--br-dew); background: var(--br-clearing); color: var(--br-charcoal); }
+.sage-section .note-box:focus { border-color: var(--br-meadow); }
+.sage-section .note-box::placeholder { color: var(--br-stone); }
+.autumn-section .note-box { border: 1px solid var(--rl-sand); background: var(--rl-parchment); color: var(--rl-charcoal); }
+.autumn-section .note-box:focus { border-color: #D4C4B0; }
+.autumn-section .note-box::placeholder { color: var(--rl-stone); }
+
+/* ── VERDICT TABLES ── */
+.verdict-table { width: 100%; max-width: 720px; border-collapse: collapse; font-size: 13px; margin-top: 32px; }
+.verdict-table th {
+  font-family: 'DM Sans', sans-serif; font-size: 10px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 2px; padding: 10px 16px;
+  text-align: left; border-bottom: 2px solid;
+}
+.sage-section .verdict-table th { color: var(--br-fern); border-color: var(--br-meadow); background: var(--br-canopy); }
+.autumn-section .verdict-table th { color: var(--rl-rust); border-color: #D4C4B0; background: var(--rl-parchment); }
+.verdict-table td { font-family: 'DM Sans', sans-serif; padding: 11px 16px; border-bottom: 1px solid; vertical-align: top; }
+.sage-section .verdict-table td { border-color: var(--br-dew); color: var(--br-muted); }
+.autumn-section .verdict-table td { border-color: var(--rl-sand); color: var(--rl-muted); }
+.verdict-table td:first-child { font-weight: 600; }
+.verdict-table tr:last-child td { border-bottom: none; }
+
+/* ── FOOTER ── */
+footer {
+  background: var(--br-deep); padding: 40px 60px;
+  border-top: 1px solid rgba(200,220,190,0.08);
+}
+.footer-inner { max-width: 860px; margin: 0 auto; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem; }
+.footer-brand { font-family: 'Fraunces', serif; font-size: 15px; color: var(--br-clearing); font-weight: 400; margin-bottom: 4px; }
+.footer-sub { font-family: 'DM Sans', sans-serif; font-size: 11px; color: var(--br-stone); }
+.footer-right { font-family: 'DM Sans', sans-serif; font-size: 11px; color: var(--br-stone); text-align: right; line-height: 1.8; }
+.footer-right a { color: var(--br-sage); text-decoration: none; }
+.footer-right a:hover { color: var(--br-lichen); }
+
+/* ── PASSWORD GATE ── */
+#gate-overlay {
+  position: fixed; inset: 0; z-index: 9999;
+  background: var(--br-deep);
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column;
+}
+.gate-box {
+  width: 100%; max-width: 380px;
+  padding: 48px 40px;
+  background: var(--br-forest);
+  border: 1px solid rgba(200,220,190,0.08);
+  border-radius: 8px;
+  text-align: center;
+}
+.gate-brand {
+  font-family: 'Fraunces', serif; font-size: 13px; font-weight: 400;
+  color: var(--br-lichen); letter-spacing: 0.05em; margin-bottom: 32px;
+  text-transform: uppercase; font-size: 10px; letter-spacing: 3px;
+}
+.gate-heading {
+  font-family: 'Fraunces', serif; font-size: 26px; font-weight: 400;
+  color: var(--br-clearing); margin-bottom: 8px; line-height: 1.2;
+}
+.gate-sub {
+  font-family: 'DM Sans', sans-serif; font-size: 12px;
+  color: var(--br-stone); margin-bottom: 32px; line-height: 1.6;
+}
+.gate-input {
+  width: 100%; padding: 12px 16px; border-radius: 4px;
+  border: 1px solid rgba(200,220,190,0.15);
+  background: rgba(255,255,255,0.05); color: var(--br-clearing);
+  font-family: 'DM Sans', sans-serif; font-size: 14px;
+  margin-bottom: 12px; outline: none; text-align: center;
+  letter-spacing: 0.1em;
+  transition: border-color 0.2s;
+}
+.gate-input:focus { border-color: rgba(110,142,104,0.5); }
+.gate-input::placeholder { color: rgba(158,165,152,0.5); letter-spacing: 0.05em; }
+.gate-btn {
+  width: 100%; padding: 12px; border-radius: 4px;
+  border: none; background: var(--br-fern); color: white;
+  font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 600;
+  letter-spacing: 2px; text-transform: uppercase; cursor: pointer;
+  transition: background 0.2s;
+}
+.gate-btn:hover { background: var(--br-pine); }
+.gate-error {
+  font-family: 'DM Sans', sans-serif; font-size: 12px;
+  color: #A06050; margin-top: 10px; min-height: 18px;
+}
+
+/* ── API SETUP BANNER ── */
+#api-banner {
+  background: var(--br-forest);
+  border-bottom: 1px solid rgba(200,220,190,0.1);
+  padding: 14px 48px;
+  display: none;
+  align-items: center; gap: 16px; flex-wrap: wrap;
+}
+.api-banner-label {
+  font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 600;
+  letter-spacing: 2px; text-transform: uppercase; color: var(--br-lichen);
+  white-space: nowrap;
+}
+.api-key-input {
+  flex: 1; min-width: 220px; padding: 8px 12px;
+  border-radius: 4px; border: 1px solid rgba(200,220,190,0.15);
+  background: rgba(255,255,255,0.06); color: var(--br-clearing);
+  font-family: 'DM Sans', sans-serif; font-size: 12px;
+  outline: none; transition: border-color 0.2s;
+}
+.api-key-input:focus { border-color: rgba(110,142,104,0.4); }
+.api-key-input::placeholder { color: var(--br-stone); }
+.api-save-btn {
+  padding: 8px 18px; border-radius: 4px;
+  border: 1px solid var(--br-fern); color: var(--br-lichen);
+  background: transparent; font-family: 'DM Sans', sans-serif;
+  font-size: 11px; font-weight: 600; letter-spacing: 1.5px;
+  text-transform: uppercase; cursor: pointer; white-space: nowrap;
+  transition: all 0.15s;
+}
+.api-save-btn:hover { background: var(--br-fern); color: white; }
+.api-status {
+  font-family: 'DM Sans', sans-serif; font-size: 11px;
+  color: var(--br-sage); white-space: nowrap;
+}
+
+/* ── GENERATE ASSESSMENT BUTTON & PANEL ── */
+.gen-btn {
+  display: flex; align-items: center; gap: 8px;
+  padding: 11px 22px; border-radius: 4px; cursor: pointer;
+  font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 600;
+  letter-spacing: 2px; text-transform: uppercase; border: none;
+  transition: all 0.15s; white-space: nowrap;
+}
+.sage-section .gen-btn {
+  background: var(--br-fern); color: white;
+}
+.sage-section .gen-btn:hover { background: var(--br-pine); }
+.sage-section .gen-btn:disabled { background: var(--br-stone); cursor: not-allowed; opacity: 0.6; }
+.autumn-section .gen-btn {
+  background: var(--rl-rust); color: white;
+}
+.autumn-section .gen-btn:hover { background: var(--rl-mahogany); }
+.autumn-section .gen-btn:disabled { background: var(--rl-stone); cursor: not-allowed; opacity: 0.6; }
+.org-name-input {
+  padding: 10px 14px; border-radius: 4px;
+  font-family: 'DM Sans', sans-serif; font-size: 13px;
+  outline: none; flex: 1; min-width: 160px; max-width: 260px;
+  transition: border-color 0.2s;
+}
+.sage-section .org-name-input {
+  border: 1px solid var(--br-dew); background: white; color: var(--br-charcoal);
+}
+.sage-section .org-name-input:focus { border-color: var(--br-meadow); }
+.sage-section .org-name-input::placeholder { color: var(--br-stone); }
+.autumn-section .org-name-input {
+  border: 1px solid var(--rl-sand); background: white; color: var(--rl-charcoal);
+}
+.autumn-section .org-name-input:focus { border-color: #D4C4B0; }
+.autumn-section .org-name-input::placeholder { color: var(--rl-stone); }
+.action-row {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin-top: 24px; padding-top: 20px; border-top: 1px solid;
+  max-width: 820px;
+}
+.sage-section .action-row { border-color: var(--br-dew); }
+.autumn-section .action-row { border-color: var(--rl-sand); }
+
+.assessment-panel {
+  margin-top: 24px; max-width: 820px;
+  border-radius: 6px; overflow: hidden;
+  border: 1px solid; display: none;
+}
+.sage-section .assessment-panel { border-color: var(--br-dew); }
+.autumn-section .assessment-panel { border-color: var(--rl-sand); }
+.assessment-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 18px;
+}
+.sage-section .assessment-header { background: var(--br-pine); }
+.autumn-section .assessment-header { background: var(--rl-mahogany); }
+.assessment-header-label {
+  font-family: 'DM Sans', sans-serif; font-size: 10px; font-weight: 600;
+  letter-spacing: 2.5px; text-transform: uppercase; color: rgba(255,255,255,0.7);
+}
+.assessment-header-org {
+  font-family: 'Fraunces', serif; font-size: 14px; font-weight: 400;
+  color: white;
+}
+.assessment-copy-btn {
+  font-family: 'DM Sans', sans-serif; font-size: 10px; font-weight: 600;
+  letter-spacing: 1.5px; text-transform: uppercase;
+  padding: 5px 12px; border-radius: 3px; cursor: pointer;
+  border: 1px solid rgba(255,255,255,0.25); background: transparent;
+  color: rgba(255,255,255,0.7); transition: all 0.15s;
+}
+.assessment-copy-btn:hover { background: rgba(255,255,255,0.1); color: white; }
+.assessment-body {
+  padding: 24px 28px;
+  font-family: 'DM Sans', sans-serif; font-size: 13.5px;
+  line-height: 1.85; min-height: 120px;
+}
+.sage-section .assessment-body { background: var(--br-clearing); color: var(--br-charcoal); }
+.autumn-section .assessment-body { background: var(--rl-warm-white); color: var(--rl-charcoal); }
+.assessment-body .thinking {
+  display: flex; align-items: center; gap: 10px;
+  color: var(--br-stone); font-style: italic; font-size: 13px;
+}
+.dot-pulse { display: flex; gap: 4px; }
+.dot-pulse span {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--br-sage);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+.dot-pulse span:nth-child(2) { animation-delay: 0.2s; }
+.dot-pulse span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes pulse { 0%,80%,100%{opacity:0.2;transform:scale(0.8)} 40%{opacity:1;transform:scale(1)} }
+
+/* Render markdown-style output */
+.assessment-body h3 {
+  font-family: 'Plus Jakarta Sans', sans-serif; font-size: 11px;
+  font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+  margin: 20px 0 8px; padding-bottom: 6px; border-bottom: 1px solid;
+}
+.sage-section .assessment-body h3 { color: var(--br-fern); border-color: var(--br-dew); }
+.autumn-section .assessment-body h3 { color: var(--rl-rust); border-color: var(--rl-sand); }
+.assessment-body h3:first-child { margin-top: 0; }
+.assessment-body p { margin-bottom: 10px; }
+.assessment-body ul { padding-left: 18px; margin-bottom: 10px; }
+.assessment-body ul li { margin-bottom: 5px; }
+.assessment-body strong { font-weight: 600; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 720px) {
+  nav { padding: 0 20px; }
+  .nav-links { gap: 0; }
+  .nav-link { padding: 0 10px; font-size: 10px; letter-spacing: 1px; }
+  .hero { padding: 64px 24px 56px; }
+  .section { padding: 52px 24px; }
+  .chooser-grid { grid-template-columns: 1fr; }
+  footer { padding: 32px 24px; }
+  #api-banner { padding: 12px 20px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── PASSWORD GATE ── -->
+<div id="gate-overlay">
+  <div class="gate-box">
+    <div class="gate-brand">Antioch21 · Internal Tool</div>
+    <h2 class="gate-heading">Assessment Rubrics</h2>
+    <p class="gate-sub">This tool is for internal use. Enter the access password to continue.</p>
+    <input class="gate-input" type="password" id="gate-pwd" placeholder="Password" autocomplete="off">
+    <button class="gate-btn" onclick="checkPassword()">Enter</button>
+    <div class="gate-error" id="gate-error"></div>
+  </div>
+</div>
+
+<!-- ── API KEY BANNER ── -->
+<div id="api-banner">
+  <span class="api-banner-label">Claude API</span>
+  <input class="api-key-input" type="password" id="api-key-input"
+    placeholder="Paste your Anthropic API key (sk-ant-…)" autocomplete="off">
+  <button class="api-save-btn" onclick="saveApiKey()">Save Key</button>
+  <span class="api-status" id="api-status">No key saved</span>
+</div>
+
+<!-- ── NAV ── -->
+<nav>
+  <span class="nav-brand">Assessment Rubrics</span>
+  <div class="nav-links">
+    <a href="#overview" class="nav-link">Overview</a>
+    <a href="#compare" class="nav-link">Compare</a>
+    <a href="#established" class="nav-link sage">Established Orgs</a>
+    <a href="#early-stage" class="nav-link autumn">Early-Stage</a>
+  </div>
+</nav>
+
+<!-- ── HERO ── -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-eyebrow">Antioch21 · Partnership Assessment</div>
+    <h1>Two rubrics.<br><em>One spirit.</em></h1>
+    <div class="hero-divider"></div>
+    <p class="hero-body">
+      Redemptive philanthropy isn't one-size-fits-all. How you assess an org with ten years of programme data is different from how you assess a ground-up that launched eighteen months ago. These two rubrics share the same posture — grounded in the Praxis Redemptive Frame — but ask different questions at different stages.
+    </p>
+    <div class="hero-rubric-tags">
+      <a href="#established" class="rubric-tag sage">
+        <div class="rubric-tag-dot" style="background:#6E8E68;"></div>
+        Established Orgs Rubric · 5 dimensions · 20 criteria · 1–5 scale
+      </a>
+      <a href="#early-stage" class="rubric-tag autumn">
+        <div class="rubric-tag-dot" style="background:#E8A94D;"></div>
+        Early-Stage Rubric · 3 dimensions · 12 criteria · 1–4 scale
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- ── OVERVIEW CHOOSER ── -->
+<section class="section overview-section" id="overview">
+  <div class="section-label" style="color:var(--br-fern);">Which rubric to use</div>
+  <h2 style="color:var(--br-deep);">Start here. The choice shapes everything that follows.</h2>
+  <p class="section-body" style="color:var(--br-muted);">
+    The rubric you use should match the stage of the org — not just its mission. Using the established rubric on a 12-month-old ground-up sets it up to fail. Using the early-stage rubric on a mature NGO lets it off the hook. Get the fit right first.
+  </p>
+  <div class="chooser-grid">
+    <div class="chooser-card sage">
+      <div class="chooser-pill">Established Orgs</div>
+      <h3>Steady evidence,<br>rooted in what's real.</h3>
+      <p>For organisations with at least 2–3 years of operation, a track record, programme data, and some governance infrastructure. You're assessing what has been built — and whether it holds.</p>
+      <div class="chooser-use-when">
+        <div class="use-when-label">Use when</div>
+        <ul class="use-when-list">
+          <li>The org has published at least one annual report or programme report</li>
+          <li>There is a staff team (even a small one) with defined roles</li>
+          <li>Funding partnerships or grants are already in place</li>
+          <li>You are considering a significant, multi-year funding commitment</li>
+          <li>Governance structures — even informal ones — exist</li>
+        </ul>
+      </div>
+      <a href="#established" class="chooser-link">Go to rubric →</a>
+    </div>
+    <div class="chooser-card autumn">
+      <div class="chooser-pill">Early-Stage Orgs</div>
+      <h3>Potential and posture<br>over proof.</h3>
+      <p>For ground-ups, newly registered nonprofits, and orgs under 2 years old where formal documentation is thin. You're assessing seeds, not trees — and the question is whether the right roots are forming.</p>
+      <div class="chooser-use-when">
+        <div class="use-when-label">Use when</div>
+        <ul class="use-when-list">
+          <li>The org is less than 2 years old or still in the founding phase</li>
+          <li>There is no formal annual report, impact data, or governance documentation</li>
+          <li>You are considering a seed grant, light-touch support, or a revisit decision</li>
+          <li>The founders are the primary thing you're assessing, not the programme</li>
+          <li>You want to track growth over 6–12 months before committing deeper</li>
+        </ul>
+      </div>
+      <a href="#early-stage" class="chooser-link">Go to rubric →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ── COMPARISON TABLE ── -->
+<section class="section compare-section" id="compare">
+  <div class="section-label">Side-by-side comparison</div>
+  <h2 style="color:var(--br-deep);">What changes between the two rubrics — and what doesn't.</h2>
+  <p class="section-body" style="color:var(--br-muted);">
+    The spirit is the same: other-centred, culturally honest, willing to name what's missing. What changes is the standard. The evidence we require. The questions we ask.
+  </p>
+  <div class="compare-table-wrap">
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>Dimension</th>
+          <th class="sage-th">Established Orgs</th>
+          <th class="autumn-th">Early-Stage Orgs</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Scale</td>
+          <td class="sage-td">5 dimensions · 20 criteria · 1–5 scale</td>
+          <td class="autumn-td">3 dimensions · 12 criteria · 1–4 scale</td>
+        </tr>
+        <tr>
+          <td>What you're assessing</td>
+          <td class="sage-td">What has been built — track record, systems, evidence</td>
+          <td class="autumn-td">What is forming — founder posture, rootedness, honest ambition</td>
+        </tr>
+        <tr>
+          <td>Problem clarity</td>
+          <td class="sage-td">Named injustice; data of gap; community voice in design</td>
+          <td class="autumn-td">Genuine understanding of root issue; no saviour framing</td>
+        </tr>
+        <tr>
+          <td>Impact evidence</td>
+          <td class="sage-td">Independent evaluations; longitudinal outcome data; cost-per-beneficiary</td>
+          <td class="autumn-td">Not required. Honest awareness of what's unknown is sufficient.</td>
+        </tr>
+        <tr>
+          <td>Governance</td>
+          <td class="sage-td">Independent board majority; external audit; community representation</td>
+          <td class="autumn-td">Informal accountability instinct; willingness to seek outside perspective</td>
+        </tr>
+        <tr>
+          <td>Financial sustainability</td>
+          <td class="sage-td">Funding diversity; dependency risks; reserves</td>
+          <td class="autumn-td">Financial honesty; resourcefulness; awareness of concentration risk</td>
+        </tr>
+        <tr>
+          <td>Leadership</td>
+          <td class="sage-td">Separate dimension: motivation, accountability, power posture, moral grounding</td>
+          <td class="autumn-td">Woven through all three dimensions — it's the primary thing being assessed</td>
+        </tr>
+        <tr>
+          <td>Verdicts</td>
+          <td class="sage-td">
+            <span class="tag-pill sage">Strong — pursue</span>
+            <span class="tag-pill sage">Promising</span>
+            <span class="tag-pill sage">Developing</span>
+            <span class="tag-pill sage">Concerns</span>
+          </td>
+          <td class="autumn-td">
+            <span class="tag-pill autumn">Strong potential</span>
+            <span class="tag-pill autumn">Revisit 6–12 months</span>
+            <span class="tag-pill autumn">Too early</span>
+            <span class="tag-pill autumn">Significant concerns</span>
+          </td>
+        </tr>
+        <tr>
+          <td>Praxis Frame emphasis</td>
+          <td class="sage-td">Strategy (what they build) and Operations (how they treat people)</td>
+          <td class="autumn-td">Leadership (why they build) — posture, motivation, and staying power</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     ESTABLISHED ORGS RUBRIC (SAGE)
+═══════════════════════════════════════════════ -->
+<section class="section sage-section" id="established">
+  <div class="section-label">Established Orgs Rubric</div>
+  <h2>Assessing what has been built.</h2>
+  <p class="section-body">For organisations with a track record, programme data, and some governance infrastructure. Grounded in the <a href="https://www.youtube.com/watch?v=pd97iwzFF74" target="_blank" style="color:var(--br-fern);">Praxis Redemptive Frame</a>. Five dimensions, twenty criteria, scored 1–5.</p>
+
+  <div class="rubric-wrapper">
+    <div class="summary-bar" id="br-summary">
+      <div>
+        <div class="sum-label">Overall score</div>
+        <div class="sum-score" id="br-score">—</div>
+      </div>
+      <div id="br-verdict" class="verdict-pill" style="background:var(--br-dew);color:var(--br-muted);">Score to see verdict</div>
+      <div class="dim-bars-row" id="br-bars"></div>
+      <button class="exp-btn" onclick="exportRubric('br')">Export to Excel ↗</button>
+    </div>
+    <div class="score-legend">
+      <strong style="color:var(--br-charcoal);">Score guide:</strong>&nbsp;
+      1 — Concerning &nbsp;·&nbsp; 2 — Weak &nbsp;·&nbsp; 3 — Developing &nbsp;·&nbsp; 4 — Strong &nbsp;·&nbsp; 5 — Exceptional
+    </div>
+    <div id="br-criteria"></div>
+
+    <div class="section-label" style="margin-top:40px;color:var(--br-fern);">Verdicts</div>
+    <table class="verdict-table">
+      <thead><tr><th>Score</th><th>Verdict</th><th>What it means</th></tr></thead>
+      <tbody>
+        <tr style="background:#EFF5EC;"><td style="color:#2F4A2F;">4.0–5.0</td><td style="color:#2F4A2F;">Strong — pursue</td><td>High confidence. Move to partnership terms.</td></tr>
+        <tr style="background:#F6F9F4;"><td style="color:#4A6B48;">3.0–3.9</td><td style="color:#4A6B48;">Promising — deepen diligence</td><td>Good foundation; specific questions remain before committing.</td></tr>
+        <tr style="background:#F6F9F4;"><td style="color:#6B5D4E;">2.0–2.9</td><td style="color:#6B5D4E;">Developing — conditional</td><td>Bounded engagement with clear conditions and a review point.</td></tr>
+        <tr style="background:#F6F9F4;"><td style="color:#A06050;">1.0–1.9</td><td style="color:#A06050;">Concerns — do not proceed</td><td>Material gaps. Resolve before any engagement.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="action-row">
+      <input class="org-name-input" type="text" id="br-org-name" placeholder="Org name (e.g. Fugee HiEd)">
+      <button class="gen-btn" id="br-gen-btn" onclick="generateAssessment('br')" disabled>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        Generate Assessment
+      </button>
+      <span style="font-family:'DM Sans',sans-serif;font-size:11px;color:var(--br-muted);" id="br-gen-hint">Score at least one criterion to generate</span>
+    </div>
+
+    <div class="assessment-panel" id="br-assessment-panel">
+      <div class="assessment-header">
+        <div>
+          <div class="assessment-header-label">Claude Assessment</div>
+          <div class="assessment-header-org" id="br-assessment-org">—</div>
+        </div>
+        <button class="assessment-copy-btn" onclick="copyAssessment('br')">Copy text</button>
+      </div>
+      <div class="assessment-body" id="br-assessment-body">
+        <div class="thinking"><div class="dot-pulse"><span></span><span></span><span></span></div>Generating assessment…</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     EARLY-STAGE RUBRIC (AUTUMN)
+═══════════════════════════════════════════════ -->
+<section class="section autumn-section" id="early-stage">
+  <div class="section-label">Early-Stage Rubric</div>
+  <h2>Assessing what is forming.</h2>
+  <p class="section-body">For ground-ups and nonprofits under 2 years old. The standard shifts from proof to posture. Three dimensions, twelve criteria, scored 1–4. You are assessing seeds, not trees.</p>
+
+  <div class="rubric-wrapper">
+    <div class="summary-bar" id="rl-summary">
+      <div>
+        <div class="sum-label">Overall score</div>
+        <div class="sum-score" id="rl-score">—</div>
+      </div>
+      <div id="rl-verdict" class="verdict-pill" style="background:var(--rl-sand);color:var(--rl-muted);">Score to see verdict</div>
+      <div class="dim-bars-row" id="rl-bars"></div>
+      <button class="exp-btn" onclick="exportRubric('rl')">Export to Excel ↗</button>
+    </div>
+    <div class="score-legend">
+      <strong style="color:var(--rl-charcoal);">Score guide:</strong>&nbsp;
+      1 — Not yet evident &nbsp;·&nbsp; 2 — Early signs &nbsp;·&nbsp; 3 — Credible foundation &nbsp;·&nbsp; 4 — Exceptional for stage
+    </div>
+    <div id="rl-criteria"></div>
+
+    <div class="section-label" style="margin-top:40px;color:var(--rl-rust);">Verdicts</div>
+    <table class="verdict-table">
+      <thead><tr><th>Score</th><th>Verdict</th><th>What it means</th></tr></thead>
+      <tbody>
+        <tr style="background:#FDF8F2;"><td style="color:#5C3524;">3.25–4.0</td><td style="color:#5C3524;">Strong potential — explore partnership</td><td>Genuinely impressive for stage. Proceed with engagement.</td></tr>
+        <tr style="background:#FDF8F2;"><td style="color:#8B4A2A;">2.5–3.24</td><td style="color:#8B4A2A;">Promising — revisit in 6–12 months</td><td>Good roots forming. Not ready for deep investment yet.</td></tr>
+        <tr style="background:#FDF8F2;"><td style="color:#B86B3A;">1.75–2.49</td><td style="color:#B86B3A;">Too early — offer light-touch support</td><td>Real questions remain. Small, non-committal engagement only.</td></tr>
+        <tr style="background:#FDF8F2;"><td style="color:#8B4A2A;">1.0–1.74</td><td style="color:#8B4A2A;">Significant concerns — not ready</td><td>Material gaps in people or posture. Do not proceed.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="action-row">
+      <input class="org-name-input" type="text" id="rl-org-name" placeholder="Org name (e.g. Sahabat KL)">
+      <button class="gen-btn" id="rl-gen-btn" onclick="generateAssessment('rl')" disabled>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        Generate Assessment
+      </button>
+      <span style="font-family:'DM Sans',sans-serif;font-size:11px;color:var(--rl-muted);" id="rl-gen-hint">Score at least one criterion to generate</span>
+    </div>
+
+    <div class="assessment-panel" id="rl-assessment-panel">
+      <div class="assessment-header">
+        <div>
+          <div class="assessment-header-label">Claude Assessment</div>
+          <div class="assessment-header-org" id="rl-assessment-org">—</div>
+        </div>
+        <button class="assessment-copy-btn" onclick="copyAssessment('rl')">Copy text</button>
+      </div>
+      <div class="assessment-body" id="rl-assessment-body">
+        <div class="thinking"><div class="dot-pulse"><span></span><span></span><span></span></div>Generating assessment…</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-brand">Antioch21</div>
+      <div class="footer-sub">Strategic Consulting · Missions Advisory · Singapore</div>
+    </div>
+    <div class="footer-right">
+      Grounded in the <a href="https://www.youtube.com/watch?v=pd97iwzFF74" target="_blank">Praxis Redemptive Frame</a><br>
+      <a href="https://www.praxis.co/playbooks/playbook/redemptive-philanthropy" target="_blank">Redemptive Philanthropy Playbook</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ══════════════════════════════════════════
+   CONFIG — CHANGE THESE TWO VALUES
+══════════════════════════════════════════ */
+const SITE_PASSWORD = 'rubric123';   // ← Change this to your preferred password
+const CLAUDE_MODEL  = 'claude-sonnet-4-20250514';
+
+/* ══════════════════════════════════════════
+   PASSWORD GATE
+══════════════════════════════════════════ */
+function checkPassword() {
+  const val = document.getElementById('gate-pwd').value.trim();
+  if (val === SITE_PASSWORD) {
+    document.getElementById('gate-overlay').style.display = 'none';
+    document.getElementById('api-banner').style.display = 'flex';
+    loadApiKey();
+  } else {
+    document.getElementById('gate-error').textContent = 'Incorrect password. Try again.';
+    document.getElementById('gate-pwd').value = '';
+    document.getElementById('gate-pwd').focus();
+  }
+}
+document.getElementById('gate-pwd').addEventListener('keydown', e => {
+  if (e.key === 'Enter') checkPassword();
+});
+
+/* ══════════════════════════════════════════
+   API KEY MANAGEMENT
+══════════════════════════════════════════ */
+let API_KEY = '';
+
+function saveApiKey() {
+  const val = document.getElementById('api-key-input').value.trim();
+  if (!val.startsWith('sk-ant-')) {
+    document.getElementById('api-status').textContent = '⚠ Key should start with sk-ant-';
+    document.getElementById('api-status').style.color = '#A06050';
+    return;
+  }
+  API_KEY = val;
+  sessionStorage.setItem('a21_api_key', val);
+  document.getElementById('api-key-input').value = '••••••••••••••••••••••••';
+  document.getElementById('api-status').textContent = '✓ Key saved for this session';
+  document.getElementById('api-status').style.color = '#6E8E68';
+}
+
+function loadApiKey() {
+  const saved = sessionStorage.getItem('a21_api_key');
+  if (saved) {
+    API_KEY = saved;
+    document.getElementById('api-key-input').value = '••••••••••••••••••••••••';
+    document.getElementById('api-status').textContent = '✓ Key loaded from session';
+    document.getElementById('api-status').style.color = '#6E8E68';
+  }
+}
+
+/* ══════════════════════════════════════════
+   DATA
+══════════════════════════════════════════ */
+const BR_DIMS = [
+  { id:'mission', label:'Mission', full:'Mission & Theory of Change', color:'#4A6B48',
+    note:"Redemptive strategy renews culture rather than merely advancing it. Assess whether the org's problem definition and approach carry genuine culture-renewing ambition.",
+    criteria:[
+      { l:'Problem definition', q:'Is there an accurate understanding of the root issues, not just symptoms?',
+        g:'Look for: named injustice or structural gap; specific population; data of gap if possible. Red flag: mission statement that could apply to any org.' },
+      { l:'Theory of change', q:'Does the logic chain activities → outputs → outcomes → systemic change hold? Specific and testable?',
+        g:'Look for: documented ToC; plausible causal links; distinction between outputs and outcomes. Red flag: logical leaps, no basis for assumptions.' },
+      { l:'Target population', q:'Are beneficiaries specific, reachable, and genuinely centred — not treated as objects of charity?',
+        g:'Look for: clear demographic; geographic specificity; community voice in design. Red flag: vague "vulnerable communities."' },
+      { l:'Cultural renewal ambition', q:'Does the work aspire to change the systems causing harm, not just alleviate effects?',
+        g:'Look for: systemic lens; policy or narrative change goals. Red flag: purely reactive or palliative approach.' },
+    ]},
+  { id:'effectiveness', label:'Effectiveness', full:'Effectiveness & Evidence', color:'#6E8E68',
+    note:"Best-practice philanthropy demands evidence of change, not just activity. A redemptive org is honest about failure — it doesn't project strength it doesn't have.",
+    criteria:[
+      { l:'Outcome measurement', q:"Are they tracking changes in people's lives, not just activities completed?",
+        g:'Look for: outcome-level indicators; disaggregated data; multi-year tracking. Red flag: reporting only headcounts or events.' },
+      { l:'Evidence of impact', q:'Is there credible, external, or longitudinal evidence of real change?',
+        g:'Look for: independent evaluations; longitudinal alumni data. Red flag: only testimonials presented as impact.' },
+      { l:'Learning culture', q:"Do they openly name what isn't working and adjust?",
+        g:'Look for: published failures or pivots; evidence of programme redesign. Red flag: relentlessly positive reporting.' },
+      { l:'Efficiency of impact', q:'Is the cost-per-outcome reasonable? Are resources reaching intended people?',
+        g:'Look for: programme expense ratio; cost-per-beneficiary. Red flag: high admin costs with no explanation.' },
+    ]},
+  { id:'operations', label:'Org Health', full:'Org Health & Operations', color:'#A0764E',
+    note:"Redemptive operations bless people through grace, generosity, justice, patience, and mutuality — not merely respect them.",
+    criteria:[
+      { l:'Leadership quality & stability', q:'Is leadership self-aware, humble, and resilient? Is there succession thinking?',
+        g:'Look for: leadership tenure; board quality; founder self-awareness. Red flag: founder-dependent, no succession plan.' },
+      { l:'Team capacity vs scope', q:'Is the team appropriately resourced? Or over-extended and under-supported?',
+        g:'Look for: staff-to-beneficiary ratio; documented workflows. Red flag: 2 staff running 10 programmes.' },
+      { l:'Financial sustainability', q:'Is the funding base diverse? Are there significant dependency risks?',
+        g:'Look for: multiple revenue streams; multi-year commitments. Red flag: >60% from one donor; no reserves.' },
+      { l:'Beneficiary dignity & agency', q:"Are people served as agents of their own futures — not passive recipients?",
+        g:'Look for: co-design; alumni leadership; feedback loops. Red flag: extractive storytelling; no beneficiary voice in governance.' },
+    ]},
+  { id:'leadership', label:'Leadership', full:'Leadership & Redemptive Posture', color:'#333D32',
+    note:"Redemptive leadership means dying to self — surrendered, humble, accountable, generous, and rested. Hardest to assess from a report, but most important for long-term trust.",
+    criteria:[
+      { l:'Founder / leader motivation', q:'Is there evidence of other-centeredness — sacrifice for mission over personal advancement?',
+        g:'Look for: compensation transparency; willingness to share power. Red flag: cult of personality; founder indispensability.' },
+      { l:'Accountability structures', q:'Is there genuine governance — not just cosmetic oversight?',
+        g:'Look for: independent board majority; audit; community representation. Red flag: family/friend board; no audit.' },
+      { l:'Posture toward power', q:'Does leadership actively distribute power and voice to beneficiaries?',
+        g:'Look for: beneficiary board seats; community-led design. Red flag: all decisions made by founders.' },
+      { l:'Spiritual / moral grounding', q:'Is there a coherent ethical or faith foundation — not just values-as-branding?',
+        g:'Look for: consistency between stated values and practice. Red flag: values only in marketing materials.' },
+    ]},
+  { id:'fit', label:'Strategic Fit', full:'Strategic Fit for Support', color:'#6B5D4E',
+    note:"Redemptive philanthropy is not transactional grant-making. It asks funders to be co-builders — bearing cost and risk alongside the org.",
+    criteria:[
+      { l:'Alignment with your mission', q:'Does their work advance what you care most about — centrally, not just adjacently?',
+        g:'Ask: would resourcing this org be defensible to your core stakeholders?' },
+      { l:'Leverage of your support', q:'Would your funding, skills, or networks unlock things they cannot access alone?',
+        g:'Ask: are you unlocking a door no one else can open — or just adding to a pile?' },
+      { l:'Readiness to receive support', q:'Is the org in a position to absorb and steward support well?',
+        g:'Ask: do they have the systems and team to use support well? Undercapacity orgs can be harmed by premature scaling.' },
+      { l:'Long-term partnership potential', q:'Is there basis for a deep, trusting, multi-year relationship?',
+        g:'Ask: can you imagine walking with this org through a hard season — not just a successful one?' },
+    ]},
+];
+
+const RL_DIMS = [
+  { id:'purpose', label:'Purpose', full:'Purpose & Problem Clarity', color:'#8B4A2A',
+    note:"Do they understand the problem they're solving, and do they have a plausible sense of why their approach might work? Honest, grounded clarity — not a polished theory of change.",
+    criteria:[
+      { l:'Problem understanding', q:'Do they demonstrate genuine understanding of the root issue — not just sympathy for it?',
+        g:"Look for: specificity about who is affected and why; awareness of what's been tried before; no saviour framing. Red flag: problem framed entirely around the founder's emotion." },
+      { l:'Clarity of approach', q:'Is there a plausible, honest explanation of why their approach might make a difference?',
+        g:'Look for: logical connection between activity and change; willingness to say "we don\'t know yet." Red flag: confident impact claims with no reasoning.' },
+      { l:'Who they serve', q:'Is the target community specific and clearly understood — not a vague category?',
+        g:'Look for: named demographic; geographic specificity; evidence of direct contact with the community. Red flag: "we serve the marginalised" with no further definition.' },
+      { l:'Honest ambition', q:"Is the scope of what they're attempting honest about what a small org can realistically do?",
+        g:'Look for: appropriate humility about scale; focus over breadth. Red flag: world-changing rhetoric attached to a 2-person team with no resources.' },
+    ]},
+  { id:'people', label:'People', full:'People & Posture', color:'#B86B3A',
+    note:"At this stage, the team is the org. You're assessing character, not just competence. Are the founders oriented toward the community they serve — and are they people who can learn their way through what they don't yet know?",
+    criteria:[
+      { l:'Community proximity', q:"Are the founders genuinely close to — or from — the community they're serving?",
+        g:'Look for: lived experience, relational history, language proximity. Red flag: founders who have never spent sustained time with the people they claim to serve.' },
+      { l:'Learner posture', q:'Do they hold their assumptions loosely — willing to be wrong, willing to adapt?',
+        g:"Look for: examples of changing their mind; questions they're still sitting with. Red flag: founders who have all the answers before the work has really started." },
+      { l:'Motivation and staying power', q:'Is the motivation rooted in genuine care — and is it the kind that lasts?',
+        g:'Look for: long relational history with the cause; non-extractive reasons for doing this work. Red flag: primarily driven by one short-term experience without deeper roots.' },
+      { l:'Accountability instinct', q:'Even without formal governance, is there a natural tendency toward accountability?',
+        g:'Look for: informal advisors or mentors; willingness to share bad news. Red flag: founders who resist any outside perspective.' },
+    ]},
+  { id:'foundations', label:'Foundations', full:'Foundations & Sustainability', color:'#D4843A',
+    note:"You're not looking for financial maturity — you're looking for financial honesty and resource awareness. The question is whether they know their fragility, and whether how they're building makes it better or worse.",
+    criteria:[
+      { l:'Financial honesty', q:'Do they have a clear, honest picture of their current financial position?',
+        g:"Look for: specific numbers, not vague reassurances; awareness of runway. Red flag: \"we'll figure out funding as we go\" without any plan." },
+      { l:'Resourcefulness', q:'Are they demonstrating creative, scrappy use of what they have?',
+        g:'Look for: evidence of doing a lot with little; leveraging existing networks. Red flag: waiting for a large grant before starting anything meaningful.' },
+      { l:'Dependency awareness', q:'Do they understand their current funding dependencies?',
+        g:"Look for: awareness of which relationships they're relying on; any diversification efforts. Red flag: complete dependence on one source with no awareness of risk." },
+      { l:'Beneficiary dignity in practice', q:'Are the people they serve treated as participants — not subjects or recipients?',
+        g:'Look for: feedback loops however informal; decisions made with rather than for. Red flag: people referred to as passive objects of the org\'s good intentions.' },
+    ]},
+];
+
+/* ══════════════════════════════════════════
+   STATE
+══════════════════════════════════════════ */
+const brScores = {}, brNotes = {}, brOpen = {};
+const rlScores = {}, rlNotes = {}, rlOpen = {};
+const BR_MAX = 5, RL_MAX = 4;
+let brScoredCount = 0, rlScoredCount = 0;
+
+const BR_SC = { 1:'#A06050', 2:'#A0764E', 3:'#B8884A', 4:'#6E8E68', 5:'#4A6B48' };
+const BR_SL = { 1:'Concerning', 2:'Weak', 3:'Developing', 4:'Strong', 5:'Exceptional' };
+const RL_SC = { 1:'#8B4A2A', 2:'#B86B3A', 3:'#D4843A', 4:'#6B7F5E' };
+const RL_SL = { 1:'Not yet evident', 2:'Early signs', 3:'Credible foundation', 4:'Exceptional for stage' };
+
+function k(prefix, did, ci) { return `${prefix}_${did}_${ci}`; }
+
+/* ══════════════════════════════════════════
+   BUILD UI
+══════════════════════════════════════════ */
+function buildRubric(dims, prefix, maxScore, colors, labels, containerId, barContainerId) {
+  const container = document.getElementById(containerId);
+  const barContainer = document.getElementById(barContainerId);
+  const scores = prefix === 'br' ? brScores : rlScores;
+  const notes  = prefix === 'br' ? brNotes  : rlNotes;
+  const gopen  = prefix === 'br' ? brOpen   : rlOpen;
+
+  dims.forEach((dim, di) => {
+    const db = document.createElement('div');
+    db.className = 'dbar';
+    db.innerHTML = `<div class="dbar-name">${dim.label}</div>
+      <div class="dbar-track"><div class="dbar-fill" id="${prefix}-df-${dim.id}" style="background:${dim.color};width:0%"></div></div>
+      <div class="dbar-val" id="${prefix}-dv-${dim.id}">—</div>`;
+    barContainer.appendChild(db);
+
+    const grp = document.createElement('div');
+    grp.className = 'dim-group';
+    const dhdr = document.createElement('div');
+    dhdr.className = 'dim-header';
+    const badge = document.createElement('div');
+    badge.className = 'dim-badge';
+    badge.style.background = dim.color + '18';
+    badge.style.color = dim.color;
+    badge.textContent = `D${di+1}`;
+    dhdr.innerHTML = `<div class="dim-dot" style="background:${dim.color}"></div>
+      <div class="dim-title">${dim.full}</div>`;
+    dhdr.appendChild(badge);
+    grp.appendChild(dhdr);
+    const dnote = document.createElement('div');
+    dnote.className = 'dim-note';
+    dnote.textContent = dim.note;
+    grp.appendChild(dnote);
+
+    dim.criteria.forEach((crit, ci) => {
+      const ck = k(prefix, dim.id, ci);
+      const num = di*4 + ci + 1;
+      const card = document.createElement('div');
+      card.className = 'crit-card';
+      const head = document.createElement('div');
+      head.className = 'crit-head';
+      head.innerHTML = `<div class="crit-num" style="color:${dim.color}">${num}</div>
+        <div class="crit-left">
+          <div class="crit-label">${crit.l}</div>
+          <div class="crit-q">${crit.q}</div>
+        </div>`;
+      card.appendChild(head);
+
+      const gb = document.createElement('button');
+      gb.className = 'guide-btn';
+      gb.textContent = '+ What to look for';
+      gb.onclick = () => {
+        gopen[ck] = !gopen[ck];
+        document.getElementById(`g-${ck}`).style.display = gopen[ck] ? 'block' : 'none';
+        gb.textContent = gopen[ck] ? '− Hide' : '+ What to look for';
+      };
+      card.appendChild(gb);
+      const gbox = document.createElement('div');
+      gbox.className = 'guide-box';
+      gbox.id = `g-${ck}`;
+      gbox.textContent = crit.g;
+      card.appendChild(gbox);
+
+      const sr = document.createElement('div');
+      sr.className = 'score-btns';
+      Array.from({length: maxScore}, (_, i) => i+1).forEach(n => {
+        const btn = document.createElement('button');
+        btn.className = 'sbtn';
+        btn.id = `b-${ck}-${n}`;
+        btn.textContent = n;
+        btn.onclick = () => {
+          const prev = scores[ck];
+          scores[ck] = prev === n ? null : n;
+          const v = scores[ck];
+          Array.from({length: maxScore}, (_, i) => i+1).forEach(x => {
+            const b = document.getElementById(`b-${ck}-${x}`);
+            b.classList.remove('sel');
+            b.style.background = b.style.borderColor = b.style.color = '';
+          });
+          const lbl = document.getElementById(`l-${ck}`);
+          if (v) {
+            const b = document.getElementById(`b-${ck}-${v}`);
+            b.classList.add('sel');
+            b.style.background = b.style.borderColor = colors[v];
+            lbl.textContent = labels[v];
+            lbl.style.color = colors[v];
+          } else {
+            lbl.textContent = 'not scored';
+            lbl.style.color = '';
+          }
+          prefix === 'br' ? updateSummary('br', BR_DIMS, brScores, BR_MAX) : updateSummary('rl', RL_DIMS, rlScores, RL_MAX);
+          updateGenButton(prefix);
+        };
+        sr.appendChild(btn);
+      });
+      const lbl = document.createElement('span');
+      lbl.className = 'slbl';
+      lbl.id = `l-${ck}`;
+      lbl.textContent = 'not scored';
+      sr.appendChild(lbl);
+      card.appendChild(sr);
+
+      const nt = document.createElement('textarea');
+      nt.className = 'note-box';
+      nt.placeholder = 'Observations, evidence, open questions…';
+      nt.oninput = () => { notes[ck] = nt.value; };
+      card.appendChild(nt);
+      grp.appendChild(card);
+    });
+    container.appendChild(grp);
+  });
+}
+
+function updateGenButton(prefix) {
+  const dims = prefix === 'br' ? BR_DIMS : RL_DIMS;
+  const scores = prefix === 'br' ? brScores : rlScores;
+  let count = 0;
+  dims.forEach(dim => dim.criteria.forEach((_, ci) => { if (scores[k(prefix, dim.id, ci)]) count++; }));
+  const btn = document.getElementById(`${prefix}-gen-btn`);
+  const hint = document.getElementById(`${prefix}-gen-hint`);
+  btn.disabled = count === 0;
+  const total = dims.reduce((a, d) => a + d.criteria.length, 0);
+  hint.textContent = count === 0 ? 'Score at least one criterion to generate'
+    : `${count} of ${total} criteria scored`;
+}
+
+/* ══════════════════════════════════════════
+   UPDATE SUMMARY
+══════════════════════════════════════════ */
+function updateSummary(prefix, dims, scores, maxScore) {
+  let tot = 0, cnt = 0;
+  dims.forEach(dim => {
+    let dt = 0, dc = 0;
+    dim.criteria.forEach((_, ci) => {
+      const v = scores[k(prefix, dim.id, ci)];
+      if (v) { dt += v; dc++; }
+    });
+    const df = document.getElementById(`${prefix}-df-${dim.id}`);
+    const dv = document.getElementById(`${prefix}-dv-${dim.id}`);
+    if (dc > 0) {
+      const avg = dt / dc;
+      df.style.width = ((avg/maxScore)*100).toFixed(0)+'%';
+      dv.textContent = avg.toFixed(1);
+      tot += dt; cnt += dc;
+    } else {
+      df.style.width = '0%';
+      dv.textContent = '—';
+    }
+  });
+
+  const sn = document.getElementById(`${prefix}-score`);
+  const sv = document.getElementById(`${prefix}-verdict`);
+  if (cnt > 0) {
+    const avg = tot / cnt;
+    sn.textContent = avg.toFixed(2);
+    let v, bg, col;
+    if (prefix === 'br') {
+      if      (avg >= 4)   { v='Strong — pursue';              bg='#EFF5EC'; col='#2F4A2F'; }
+      else if (avg >= 3)   { v='Promising — deepen diligence'; bg='#F6F9F4'; col='#4A6B48'; }
+      else if (avg >= 2)   { v='Developing — conditional';     bg='#F6F0E8'; col='#6B5D4E'; }
+      else                 { v='Concerns — do not proceed';    bg='#F5EBE8'; col='#A06050'; }
+    } else {
+      if      (avg >= 3.25){ v='Strong potential — explore partnership'; bg='#FDF8F2'; col='#5C3524'; }
+      else if (avg >= 2.5) { v='Promising — revisit in 6–12 months';    bg='#FDF5EB'; col='#8B4A2A'; }
+      else if (avg >= 1.75){ v='Too early — light-touch support only';   bg='#FDF2E8'; col='#B86B3A'; }
+      else                 { v='Significant concerns — not ready';       bg='#FCEAE8'; col='#8B4A2A'; }
+    }
+    sv.textContent = v; sv.style.background = bg; sv.style.color = col;
+  } else {
+    sn.textContent = '—';
+    sv.textContent = 'Score to see verdict';
+    sv.style.background = prefix === 'br' ? 'var(--br-dew)' : 'var(--rl-sand)';
+    sv.style.color = prefix === 'br' ? 'var(--br-muted)' : 'var(--rl-muted)';
+  }
+}
+
+/* ══════════════════════════════════════════
+   BUILD PROMPT
+══════════════════════════════════════════ */
+function buildPrompt(prefix, orgName) {
+  const dims   = prefix === 'br' ? BR_DIMS : RL_DIMS;
+  const scores = prefix === 'br' ? brScores : rlScores;
+  const notes  = prefix === 'br' ? brNotes  : rlNotes;
+  const labels = prefix === 'br' ? BR_SL : RL_SL;
+  const maxScore = prefix === 'br' ? 5 : 4;
+  const rubricName = prefix === 'br' ? 'Established Orgs Rubric (5-dimension, 1–5 scale)' : 'Early-Stage Rubric (3-dimension, 1–4 scale)';
+  const verdictText = document.getElementById(`${prefix}-verdict`).textContent;
+  const overallScore = document.getElementById(`${prefix}-score`).textContent;
+
+  let scoreBlock = '';
+  dims.forEach((dim, di) => {
+    let dt = 0, dc = 0;
+    const critLines = [];
+    dim.criteria.forEach((crit, ci) => {
+      const ck = k(prefix, dim.id, ci);
+      const v = scores[ck];
+      const note = notes[ck] || '';
+      if (v) { dt += v; dc++; }
+      const scoreStr = v ? `${v}/${maxScore} (${labels[v]})` : 'Not scored';
+      const noteStr = note ? `\n     Notes: ${note}` : '';
+      critLines.push(`   C${di*4+ci+1}. ${crit.l}: ${scoreStr}${noteStr}`);
+    });
+    const dimAvg = dc > 0 ? (dt/dc).toFixed(2) : '—';
+    scoreBlock += `\nD${di+1}. ${dim.full} — Average: ${dimAvg}/${maxScore}\n${critLines.join('\n')}\n`;
+  });
+
+  const systemPrompt = `You are a strategic philanthropy advisor grounded in the Praxis Redemptive Frame. Your role is to produce honest, warm, and direct assessment summaries of organisations being considered for partnership and funding support.
+
+Your assessment posture:
+- Warm and direct. "Friendly but firm." Never harsh, never vague.
+- Grounded in evidence and principles, not sentiment.
+- Plain, accessible language. Short, substantive sentences.
+- Honest about concerns — a good assessment names what's missing, not just what's working.
+- Grounded in the Praxis Redemptive Frame: you assess whether orgs renew culture (not just serve it), bless people (not just respect them), and lead with other-centred motivation (not self-advancement).
+
+Output format — use these exact section headings:
+## Snapshot
+## Strengths
+## Concerns & Gaps
+## Support Recommendation
+## Key Questions to Investigate
+
+Rules:
+- Snapshot: 3–4 sentences max. Who they are, what they do, what the score says.
+- Strengths: 3–5 bullet points. Be specific. Reference actual scores and notes where relevant.
+- Concerns & Gaps: 3–5 bullet points. Be honest. Low scores should be named directly, not softened.
+- Support Recommendation: Specific, ranked suggestions across funding / skills / networks / resources. One short paragraph or 3–4 bullets.
+- Key Questions: 4–5 questions the assessor should investigate before committing deeper.
+- Never use LinkedIn-speak, performative positivity, or hollow jargon.
+- If notes are sparse or many criteria are unscored, flag this as a limitation and note what additional information would improve the assessment.`;
+
+  const userPrompt = `Please produce a structured assessment summary for the following organisation.
+
+Organisation: ${orgName || 'Unnamed Organisation'}
+Rubric used: ${rubricName}
+Overall score: ${overallScore}/${maxScore}
+Verdict: ${verdictText}
+
+FULL SCORING DATA:
+${scoreBlock}
+
+Please produce the assessment now, following the output format specified. Be direct about both strengths and concerns. Reference specific scores and notes where they add weight to your points.`;
+
+  return { systemPrompt, userPrompt };
+}
+
+/* ══════════════════════════════════════════
+   GENERATE ASSESSMENT (streaming)
+══════════════════════════════════════════ */
+async function generateAssessment(prefix) {
+  if (!API_KEY) {
+    alert('Please enter your Anthropic API key in the banner at the top of the page.');
+    document.getElementById('api-key-input').focus();
+    return;
+  }
+
+  const orgName = document.getElementById(`${prefix}-org-name`).value.trim() || 'Unnamed Organisation';
+  const panel = document.getElementById(`${prefix}-assessment-panel`);
+  const body  = document.getElementById(`${prefix}-assessment-body`);
+  const orgLabel = document.getElementById(`${prefix}-assessment-org`);
+  const genBtn = document.getElementById(`${prefix}-gen-btn`);
+
+  orgLabel.textContent = orgName;
+  panel.style.display = 'block';
+  panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  body.innerHTML = '<div class="thinking"><div class="dot-pulse"><span></span><span></span><span></span></div>Generating assessment…</div>';
+  genBtn.disabled = true;
+  genBtn.textContent = 'Generating…';
+
+  const { systemPrompt, userPrompt } = buildPrompt(prefix, orgName);
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': API_KEY,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true',
+      },
+      body: JSON.stringify({
+        model: CLAUDE_MODEL,
+        max_tokens: 1500,
+        system: systemPrompt,
+        stream: true,
+        messages: [{ role: 'user', content: userPrompt }],
+      }),
+    });
+
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}));
+      throw new Error(err.error?.message || `API error ${response.status}`);
+    }
+
+    // Stream the response
+    body.innerHTML = '';
+    let rawText = '';
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const chunk = decoder.decode(value, { stream: true });
+      const lines = chunk.split('\n');
+      for (const line of lines) {
+        if (!line.startsWith('data: ')) continue;
+        const data = line.slice(6).trim();
+        if (data === '[DONE]') break;
+        try {
+          const parsed = JSON.parse(data);
+          if (parsed.type === 'content_block_delta' && parsed.delta?.text) {
+            rawText += parsed.delta.text;
+            body.innerHTML = renderMarkdown(rawText);
+          }
+        } catch (_) {}
+      }
+    }
+
+    // Final render
+    body.innerHTML = renderMarkdown(rawText);
+
+  } catch (err) {
+    body.innerHTML = `<div style="color:#A06050;font-family:'DM Sans',sans-serif;font-size:13px;">
+      <strong>Error generating assessment.</strong><br>${err.message}<br><br>
+      <span style="color:var(--br-stone);">Check that your API key is correct and that you have API credits available at console.anthropic.com.</span>
+    </div>`;
+  } finally {
+    genBtn.disabled = false;
+    genBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg> Generate Assessment';
+    updateGenButton(prefix);
+  }
+}
+
+/* ══════════════════════════════════════════
+   RENDER MARKDOWN → HTML
+══════════════════════════════════════════ */
+function renderMarkdown(text) {
+  return text
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/^## (.+)$/gm, '<h3>$1</h3>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/^- (.+)$/gm, '<li>$1</li>')
+    .replace(/(<li>.*<\/li>\n?)+/gs, m => `<ul>${m}</ul>`)
+    .replace(/\n{2,}/g, '</p><p>')
+    .replace(/^(?!<[hup])/gm, '')
+    .replace(/(<p><\/p>)+/g, '')
+    .replace(/^(.+)$/gm, (m) => m.startsWith('<') ? m : `<p>${m}</p>`)
+    .replace(/<p>\s*<\/p>/g, '');
+}
+
+/* ══════════════════════════════════════════
+   COPY ASSESSMENT
+══════════════════════════════════════════ */
+function copyAssessment(prefix) {
+  const body = document.getElementById(`${prefix}-assessment-body`);
+  const text = body.innerText || body.textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = body.closest('.assessment-panel').querySelector('.assessment-copy-btn');
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy text', 2000);
+  });
+}
+
+/* ══════════════════════════════════════════
+   EXPORT
+══════════════════════════════════════════ */
+function exportRubric(prefix) {
+  if (typeof XLSX === 'undefined') { alert('Export library loading — please try again.'); return; }
+  const dims   = prefix === 'br' ? BR_DIMS : RL_DIMS;
+  const scores = prefix === 'br' ? brScores : rlScores;
+  const notes  = prefix === 'br' ? brNotes  : rlNotes;
+  const labels = prefix === 'br' ? BR_SL : RL_SL;
+  const maxStr = prefix === 'br' ? '/5' : '/4';
+  const title  = prefix === 'br' ? 'Established Orgs Rubric' : 'Early-Stage Rubric';
+  const orgName = document.getElementById(`${prefix}-org-name`).value.trim() || 'Organisation';
+  const assessmentText = document.getElementById(`${prefix}-assessment-body`).innerText || '';
+
+  const wb = XLSX.utils.book_new();
+  const sumData = [[title + ' — ' + orgName], [],
+    ['Overall Score', document.getElementById(`${prefix}-score`).textContent + maxStr],
+    ['Verdict', document.getElementById(`${prefix}-verdict`).textContent], [],
+    ['Dimension', 'Avg Score', 'Criteria Scored'],
+  ];
+  dims.forEach(dim => {
+    let dt = 0, dc = 0;
+    dim.criteria.forEach((_, ci) => { const v = scores[k(prefix, dim.id, ci)]; if (v) { dt+=v; dc++; } });
+    sumData.push([dim.full, dc>0?(dt/dc).toFixed(2):'—', `${dc} / ${dim.criteria.length}`]);
+  });
+  if (assessmentText && !assessmentText.includes('Generating')) {
+    sumData.push([], ['CLAUDE ASSESSMENT'], [], [assessmentText]);
+  }
+  const ws1 = XLSX.utils.aoa_to_sheet(sumData);
+  ws1['!cols'] = [{wch:40},{wch:14},{wch:18}];
+  XLSX.utils.book_append_sheet(wb, ws1, 'Summary');
+
+  const detData = [['#','Dimension','Criterion','Score','Label','Notes']];
+  dims.forEach((dim, di) => {
+    dim.criteria.forEach((crit, ci) => {
+      const ck = k(prefix, dim.id, ci);
+      const v = scores[ck];
+      detData.push([di*4+ci+1, dim.full, crit.l, v||'', v?labels[v]:'Not scored', notes[ck]||'']);
+    });
+    detData.push([]);
+  });
+  const ws2 = XLSX.utils.aoa_to_sheet(detData);
+  ws2['!cols'] = [{wch:4},{wch:30},{wch:30},{wch:8},{wch:22},{wch:44}];
+  XLSX.utils.book_append_sheet(wb, ws2, 'Criterion Scores');
+
+  const safe = orgName.replace(/[^a-z0-9]/gi,'_').toLowerCase();
+  const type = prefix === 'br' ? 'established' : 'early_stage';
+  XLSX.writeFile(wb, `assessment_${type}_${safe}_${new Date().toISOString().slice(0,10)}.xlsx`);
+}
+
+/* ══════════════════════════════════════════
+   INIT
+══════════════════════════════════════════ */
+buildRubric(BR_DIMS, 'br', BR_MAX, BR_SC, BR_SL, 'br-criteria', 'br-bars');
+buildRubric(RL_DIMS, 'rl', RL_MAX, RL_SC, RL_SL, 'rl-criteria', 'rl-bars');
+</script>
+  { id:'mission', label:'Mission', full:'Mission & Theory of Change', color:'#4A6B48',
+    note:"Redemptive strategy renews culture rather than merely advancing it. Assess whether the org's problem definition and approach carry genuine culture-renewing ambition.",
+    criteria:[
+      { l:'Problem definition', q:'Is there an accurate understanding of the root issues, not just symptoms?',
+        g:'Look for: named injustice or structural gap; specific population; data of gap if possible. Red flag: mission statement that could apply to any org.' },
+      { l:'Theory of change', q:'Does the logic chain activities → outputs → outcomes → systemic change hold? Specific and testable?',
+        g:'Look for: documented ToC; plausible causal links; distinction between outputs and outcomes. Red flag: logical leaps, no basis for assumptions.' },
+      { l:'Target population', q:'Are beneficiaries specific, reachable, and genuinely centred — not treated as objects of charity?',
+        g:'Look for: clear demographic; geographic specificity; community voice in design. Red flag: vague "vulnerable communities."' },
+      { l:'Cultural renewal ambition', q:'Does the work aspire to change the systems causing harm, not just alleviate effects?',
+        g:'Look for: systemic lens; policy or narrative change goals. Red flag: purely reactive or palliative approach.' },
+    ]},
+  { id:'effectiveness', label:'Effectiveness', full:'Effectiveness & Evidence', color:'#6E8E68',
+    note:"Best-practice philanthropy demands evidence of change, not just activity. A redemptive org is honest about failure — it doesn't project strength it doesn't have.",
+    criteria:[
+      { l:'Outcome measurement', q:'Are they tracking changes in people\'s lives, not just activities completed?',
+        g:'Look for: outcome-level indicators; disaggregated data; multi-year tracking. Red flag: reporting only headcounts or events.' },
+      { l:'Evidence of impact', q:'Is there credible, external, or longitudinal evidence of real change?',
+        g:'Look for: independent evaluations; longitudinal alumni data. Red flag: only testimonials presented as impact.' },
+      { l:'Learning culture', q:'Do they openly name what isn\'t working and adjust?',
+        g:'Look for: published failures or pivots; evidence of programme redesign. Red flag: relentlessly positive reporting.' },
+      { l:'Efficiency of impact', q:'Is the cost-per-outcome reasonable? Are resources reaching intended people?',
+        g:'Look for: programme expense ratio; cost-per-beneficiary. Red flag: high admin costs with no explanation.' },
+    ]},
+  { id:'operations', label:'Org Health', full:'Org Health & Operations', color:'#A0764E',
+    note:"Redemptive operations bless people through grace, generosity, justice, patience, and mutuality — not merely respect them.",
+    criteria:[
+      { l:'Leadership quality & stability', q:'Is leadership self-aware, humble, and resilient? Is there succession thinking?',
+        g:'Look for: leadership tenure; board quality; founder self-awareness. Red flag: founder-dependent, no succession plan.' },
+      { l:'Team capacity vs scope', q:'Is the team appropriately resourced? Or over-extended and under-supported?',
+        g:'Look for: staff-to-beneficiary ratio; documented workflows. Red flag: 2 staff running 10 programmes.' },
+      { l:'Financial sustainability', q:'Is the funding base diverse? Are there significant dependency risks?',
+        g:'Look for: multiple revenue streams; multi-year commitments. Red flag: >60% from one donor; no reserves.' },
+      { l:'Beneficiary dignity & agency', q:'Are people served as agents of their own futures — not passive recipients?',
+        g:'Look for: co-design; alumni leadership; feedback loops. Red flag: extractive storytelling; no beneficiary voice in governance.' },
+    ]},
+  { id:'leadership', label:'Leadership', full:'Leadership & Redemptive Posture', color:'#333D32',
+    note:"Redemptive leadership means dying to self — surrendered, humble, accountable, generous, and rested. Hardest to assess from a report, but most important for long-term trust.",
+    criteria:[
+      { l:'Founder / leader motivation', q:'Is there evidence of other-centeredness — sacrifice for mission over personal advancement?',
+        g:'Look for: compensation transparency; willingness to share power. Red flag: cult of personality; founder indispensability.' },
+      { l:'Accountability structures', q:'Is there genuine governance — not just cosmetic oversight?',
+        g:'Look for: independent board majority; audit; community representation. Red flag: family/friend board; no audit.' },
+      { l:'Posture toward power', q:'Does leadership actively distribute power and voice to beneficiaries?',
+        g:'Look for: beneficiary board seats; community-led design. Red flag: all decisions made by founders.' },
+      { l:'Spiritual / moral grounding', q:'Is there a coherent ethical or faith foundation — not just values-as-branding?',
+        g:'Look for: consistency between stated values and practice. Red flag: values only in marketing materials.' },
+    ]},
+  { id:'fit', label:'Strategic Fit', full:'Strategic Fit for Support', color:'#6B5D4E',
+    note:"Redemptive philanthropy is not transactional grant-making. It asks funders to be co-builders — bearing cost and risk alongside the org.",
+    criteria:[
+      { l:'Alignment with your mission', q:'Does their work advance what you care most about — centrally, not just adjacently?',
+        g:'Ask: would resourcing this org be defensible to your core stakeholders?' },
+      { l:'Leverage of your support', q:'Would your funding, skills, or networks unlock things they cannot access alone?',
+        g:'Ask: are you unlocking a door no one else can open — or just adding to a pile?' },
+      { l:'Readiness to receive support', q:'Is the org in a position to absorb and steward support well?',
+        g:'Ask: do they have the systems and team to use support well? Undercapacity orgs can be harmed by premature scaling.' },
+      { l:'Long-term partnership potential', q:'Is there basis for a deep, trusting, multi-year relationship?',
+        g:'Ask: can you imagine walking with this org through a hard season — not just a successful one?' },
+    ]},
+];
+
+const RL_DIMS = [
+  { id:'purpose', label:'Purpose', full:'Purpose & Problem Clarity', color:'#8B4A2A',
+    note:"Do they understand the problem they're solving, and do they have a plausible sense of why their approach might work? Honest, grounded clarity — not a polished theory of change.",
+    criteria:[
+      { l:'Problem understanding', q:'Do they demonstrate genuine understanding of the root issue — not just sympathy for it?',
+        g:'Look for: specificity about who is affected and why; awareness of what\'s been tried before; no saviour framing. Red flag: problem framed entirely around the founder\'s emotion.' },
+      { l:'Clarity of approach', q:'Is there a plausible, honest explanation of why their approach might make a difference?',
+        g:'Look for: logical connection between activity and change; willingness to say "we don\'t know yet." Red flag: confident impact claims with no reasoning.' },
+      { l:'Who they serve', q:'Is the target community specific and clearly understood — not a vague category?',
+        g:'Look for: named demographic; geographic specificity; evidence of direct contact with the community. Red flag: "we serve the marginalised" with no further definition.' },
+      { l:'Honest ambition', q:'Is the scope of what they\'re attempting honest about what a small org can realistically do?',
+        g:'Look for: appropriate humility about scale; focus over breadth. Red flag: world-changing rhetoric attached to a 2-person team with no resources.' },
+    ]},
+  { id:'people', label:'People', full:'People & Posture', color:'#B86B3A',
+    note:"At this stage, the team is the org. You're assessing character, not just competence. Are the founders oriented toward the community they serve — and are they people who can learn their way through what they don't yet know?",
+    criteria:[
+      { l:'Community proximity', q:'Are the founders genuinely close to — or from — the community they\'re serving?',
+        g:'Look for: lived experience, relational history, language proximity. Red flag: founders who have never spent sustained time with the people they claim to serve.' },
+      { l:'Learner posture', q:'Do they hold their assumptions loosely — willing to be wrong, willing to adapt?',
+        g:'Look for: examples of changing their mind; questions they\'re still sitting with. Red flag: founders who have all the answers before the work has really started.' },
+      { l:'Motivation and staying power', q:'Is the motivation rooted in genuine care — and is it the kind that lasts?',
+        g:'Look for: long relational history with the cause; non-extractive reasons for doing this work. Red flag: primarily driven by one short-term experience without deeper roots.' },
+      { l:'Accountability instinct', q:'Even without formal governance, is there a natural tendency toward accountability?',
+        g:'Look for: informal advisors or mentors; willingness to share bad news. Red flag: founders who resist any outside perspective.' },
+    ]},
+  { id:'foundations', label:'Foundations', full:'Foundations & Sustainability', color:'#D4843A',
+    note:"You're not looking for financial maturity — you're looking for financial honesty and resource awareness. The question is whether they know their fragility, and whether how they're building makes it better or worse.",
+    criteria:[
+      { l:'Financial honesty', q:'Do they have a clear, honest picture of their current financial position?',
+        g:'Look for: specific numbers, not vague reassurances; awareness of runway. Red flag: "we\'ll figure out funding as we go" without any plan.' },
+      { l:'Resourcefulness', q:'Are they demonstrating creative, scrappy use of what they have?',
+        g:'Look for: evidence of doing a lot with little; leveraging existing networks. Red flag: waiting for a large grant before starting anything meaningful.' },
+      { l:'Dependency awareness', q:'Do they understand their current funding dependencies?',
+        g:'Look for: awareness of which relationships they\'re relying on; any diversification efforts. Red flag: complete dependence on one source with no awareness of risk.' },
+      { l:'Beneficiary dignity in practice', q:'Are the people they serve treated as participants — not subjects or recipients?',
+        g:'Look for: feedback loops however informal; decisions made with rather than for. Red flag: people referred to as passive objects of the org\'s good intentions.' },
+    ]},
+];
+
+/* ══════════════════════════════════════════
+   STATE
+══════════════════════════════════════════ */
+const brScores = {}, brNotes = {}, brOpen = {};
+const rlScores = {}, rlNotes = {}, rlOpen = {};
+const BR_MAX = 5, RL_MAX = 4;
+
+const BR_SC = { 1:'#A06050', 2:'#A0764E', 3:'#B8884A', 4:'#6E8E68', 5:'#4A6B48' };
+const BR_SL = { 1:'Concerning', 2:'Weak', 3:'Developing', 4:'Strong', 5:'Exceptional' };
+const RL_SC = { 1:'#8B4A2A', 2:'#B86B3A', 3:'#D4843A', 4:'#6B7F5E' };
+const RL_SL = { 1:'Not yet evident', 2:'Early signs', 3:'Credible foundation', 4:'Exceptional for stage' };
+
+function k(prefix, did, ci) { return `${prefix}_${did}_${ci}`; }
+
+/* ══════════════════════════════════════════
+   BUILD UI
+══════════════════════════════════════════ */
+function buildRubric(dims, prefix, maxScore, colors, labels, containerId, barContainerId) {
+  const container = document.getElementById(containerId);
+  const barContainer = document.getElementById(barContainerId);
+  const scores = prefix === 'br' ? brScores : rlScores;
+  const notes  = prefix === 'br' ? brNotes  : rlNotes;
+  const gopen  = prefix === 'br' ? brOpen   : rlOpen;
+
+  dims.forEach((dim, di) => {
+    // Summary bar
+    const db = document.createElement('div');
+    db.className = 'dbar';
+    db.innerHTML = `<div class="dbar-name">${dim.label}</div>
+      <div class="dbar-track"><div class="dbar-fill" id="${prefix}-df-${dim.id}" style="background:${dim.color};width:0%"></div></div>
+      <div class="dbar-val" id="${prefix}-dv-${dim.id}">—</div>`;
+    barContainer.appendChild(db);
+
+    // Dim group
+    const grp = document.createElement('div');
+    grp.className = 'dim-group';
+
+    const dhdr = document.createElement('div');
+    dhdr.className = 'dim-header';
+
+    const badge = document.createElement('div');
+    badge.className = 'dim-badge';
+    badge.style.background = dim.color + '18';
+    badge.style.color = dim.color;
+    badge.textContent = `D${di+1}`;
+
+    dhdr.innerHTML = `<div class="dim-dot" style="background:${dim.color}"></div>
+      <div class="dim-title">${dim.full}</div>`;
+    dhdr.appendChild(badge);
+    grp.appendChild(dhdr);
+
+    const dnote = document.createElement('div');
+    dnote.className = 'dim-note';
+    dnote.textContent = dim.note;
+    grp.appendChild(dnote);
+
+    dim.criteria.forEach((crit, ci) => {
+      const ck = k(prefix, dim.id, ci);
+      const num = di*4 + ci + 1;
+      const card = document.createElement('div');
+      card.className = 'crit-card';
+
+      const head = document.createElement('div');
+      head.className = 'crit-head';
+      head.innerHTML = `<div class="crit-num" style="color:${dim.color}">${num}</div>
+        <div class="crit-left">
+          <div class="crit-label">${crit.l}</div>
+          <div class="crit-q">${crit.q}</div>
+        </div>`;
+      card.appendChild(head);
+
+      const gb = document.createElement('button');
+      gb.className = 'guide-btn';
+      gb.textContent = '+ What to look for';
+      gb.onclick = () => {
+        gopen[ck] = !gopen[ck];
+        document.getElementById(`g-${ck}`).style.display = gopen[ck] ? 'block' : 'none';
+        gb.textContent = gopen[ck] ? '− Hide' : '+ What to look for';
+      };
+      card.appendChild(gb);
+
+      const gbox = document.createElement('div');
+      gbox.className = 'guide-box';
+      gbox.id = `g-${ck}`;
+      gbox.textContent = crit.g;
+      card.appendChild(gbox);
+
+      const sr = document.createElement('div');
+      sr.className = 'score-btns';
+      Array.from({length: maxScore}, (_, i) => i+1).forEach(n => {
+        const btn = document.createElement('button');
+        btn.className = 'sbtn';
+        btn.id = `b-${ck}-${n}`;
+        btn.textContent = n;
+        btn.onclick = () => {
+          const cur = scores[ck];
+          scores[ck] = cur === n ? null : n;
+          const v = scores[ck];
+          Array.from({length: maxScore}, (_, i) => i+1).forEach(x => {
+            const b = document.getElementById(`b-${ck}-${x}`);
+            b.classList.remove('sel');
+            b.style.background = b.style.borderColor = b.style.color = '';
+          });
+          const lbl = document.getElementById(`l-${ck}`);
+          if (v) {
+            const b = document.getElementById(`b-${ck}-${v}`);
+            b.classList.add('sel');
+            b.style.background = b.style.borderColor = colors[v];
+            lbl.textContent = labels[v];
+            lbl.style.color = colors[v];
+          } else {
+            lbl.textContent = 'not scored';
+            lbl.style.color = '';
+          }
+          prefix === 'br' ? updateSummary('br', BR_DIMS, brScores, BR_MAX) : updateSummary('rl', RL_DIMS, rlScores, RL_MAX);
+        };
+        sr.appendChild(btn);
+      });
+      const lbl = document.createElement('span');
+      lbl.className = 'slbl';
+      lbl.id = `l-${ck}`;
+      lbl.textContent = 'not scored';
+      sr.appendChild(lbl);
+      card.appendChild(sr);
+
+      const nt = document.createElement('textarea');
+      nt.className = 'note-box';
+      nt.placeholder = 'Observations, evidence, open questions…';
+      nt.oninput = () => { notes[ck] = nt.value; };
+      card.appendChild(nt);
+
+      grp.appendChild(card);
+    });
+    container.appendChild(grp);
+  });
+}
+
+/* ══════════════════════════════════════════
+   UPDATE SUMMARY
+══════════════════════════════════════════ */
+function updateSummary(prefix, dims, scores, maxScore) {
+  let tot = 0, cnt = 0;
+  dims.forEach(dim => {
+    let dt = 0, dc = 0;
+    dim.criteria.forEach((_, ci) => {
+      const v = scores[k(prefix, dim.id, ci)];
+      if (v) { dt += v; dc++; }
+    });
+    const df = document.getElementById(`${prefix}-df-${dim.id}`);
+    const dv = document.getElementById(`${prefix}-dv-${dim.id}`);
+    if (dc > 0) {
+      const avg = dt / dc;
+      df.style.width = ((avg/maxScore)*100).toFixed(0)+'%';
+      dv.textContent = avg.toFixed(1);
+      tot += dt; cnt += dc;
+    } else {
+      df.style.width = '0%';
+      dv.textContent = '—';
+    }
+  });
+
+  const sn = document.getElementById(`${prefix}-score`);
+  const sv = document.getElementById(`${prefix}-verdict`);
+  if (cnt > 0) {
+    const avg = tot / cnt;
+    sn.textContent = avg.toFixed(2);
+    let v, bg, col;
+    if (prefix === 'br') {
+      if      (avg >= 4)   { v='Strong — pursue';             bg='#EFF5EC'; col='#2F4A2F'; }
+      else if (avg >= 3)   { v='Promising — deepen diligence';bg='#F6F9F4'; col='#4A6B48'; }
+      else if (avg >= 2)   { v='Developing — conditional';    bg='#F6F0E8'; col='#6B5D4E'; }
+      else                 { v='Concerns — do not proceed';   bg='#F5EBE8'; col='#A06050'; }
+    } else {
+      if      (avg >= 3.25){ v='Strong potential — explore partnership'; bg='#FDF8F2'; col='#5C3524'; }
+      else if (avg >= 2.5) { v='Promising — revisit in 6–12 months';    bg='#FDF5EB'; col='#8B4A2A'; }
+      else if (avg >= 1.75){ v='Too early — light-touch support only';   bg='#FDF2E8'; col='#B86B3A'; }
+      else                 { v='Significant concerns — not ready';       bg='#FCEAE8'; col='#8B4A2A'; }
+    }
+    sv.textContent = v; sv.style.background = bg; sv.style.color = col;
+  } else {
+    sn.textContent = '—';
+    sv.textContent = 'Score to see verdict';
+    const defaultBg = prefix === 'br' ? 'var(--br-dew)' : 'var(--rl-sand)';
+    const defaultCol = prefix === 'br' ? 'var(--br-muted)' : 'var(--rl-muted)';
+    sv.style.background = defaultBg; sv.style.color = defaultCol;
+  }
+}
+
+/* ══════════════════════════════════════════
+   EXPORT
+══════════════════════════════════════════ */
+function exportRubric(prefix) {
+  if (typeof XLSX === 'undefined') { alert('Export library loading — please try again.'); return; }
+  const dims   = prefix === 'br' ? BR_DIMS : RL_DIMS;
+  const scores = prefix === 'br' ? brScores : rlScores;
+  const notes  = prefix === 'br' ? brNotes  : rlNotes;
+  const labels = prefix === 'br' ? BR_SL : RL_SL;
+  const maxStr = prefix === 'br' ? '/5' : '/4';
+  const title  = prefix === 'br' ? 'Established Orgs Rubric' : 'Early-Stage Rubric';
+
+  const wb = XLSX.utils.book_new();
+
+  // Summary sheet
+  const sumData = [
+    [title + ' — Summary'], [],
+    ['Overall Score', document.getElementById(`${prefix}-score`).textContent + maxStr],
+    ['Verdict', document.getElementById(`${prefix}-verdict`).textContent], [],
+    ['Dimension', 'Avg Score', 'Criteria Scored'],
+  ];
+  dims.forEach(dim => {
+    let dt = 0, dc = 0;
+    dim.criteria.forEach((_, ci) => { const v = scores[k(prefix, dim.id, ci)]; if (v) { dt+=v; dc++; } });
+    sumData.push([dim.full, dc>0?(dt/dc).toFixed(2):'—', `${dc} / ${dim.criteria.length}`]);
+  });
+  const ws1 = XLSX.utils.aoa_to_sheet(sumData);
+  ws1['!cols'] = [{wch:38},{wch:14},{wch:18}];
+  XLSX.utils.book_append_sheet(wb, ws1, 'Summary');
+
+  // Detail sheet
+  const detData = [['#','Dimension','Criterion','Score','Label','Notes']];
+  dims.forEach((dim, di) => {
+    dim.criteria.forEach((crit, ci) => {
+      const ck = k(prefix, dim.id, ci);
+      const v = scores[ck];
+      detData.push([di*4+ci+1, dim.full, crit.l, v||'', v?labels[v]:'Not scored', notes[ck]||'']);
+    });
+    detData.push([]);
+  });
+  const ws2 = XLSX.utils.aoa_to_sheet(detData);
+  ws2['!cols'] = [{wch:4},{wch:30},{wch:30},{wch:8},{wch:22},{wch:44}];
+  XLSX.utils.book_append_sheet(wb, ws2, 'Criterion Scores');
+
+  const orgName = prompt('Org name for filename:', '') || 'org';
+  const safe = orgName.replace(/[^a-z0-9]/gi,'_').toLowerCase();
+  const type = prefix === 'br' ? 'established' : 'early_stage';
+  XLSX.writeFile(wb, `assessment_${type}_${safe}_${new Date().toISOString().slice(0,10)}.xlsx`);
+}
+
+/* ══════════════════════════════════════════
+   INIT
+══════════════════════════════════════════ */
+buildRubric(BR_DIMS, 'br', BR_MAX, BR_SC, BR_SL, 'br-criteria', 'br-bars');
+buildRubric(RL_DIMS, 'rl', RL_MAX, RL_SC, RL_SL, 'rl-criteria', 'rl-bars');
+</script>
+</body>
+</html>
